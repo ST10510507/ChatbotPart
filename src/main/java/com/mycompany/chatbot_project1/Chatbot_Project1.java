@@ -103,27 +103,27 @@ public class Chatbot_Project1 {
                     String content = input.nextLine();
                     
                     
-                    Message currentMessage = new Message(id, cell, content);
-                    
-                    // Call validation checks from your Message class
-                    System.out.println("-> ID Validation Check: " + currentMessage.checkMessageID());
-                    System.out.println("-> Cell Status Check: " + currentMessage.checkRecipientCell());
-                    System.out.println("-> Automatically Generated Hash: " + currentMessage.createMessageHash());
-                    
-                    // Call the choice method allowing them to send, store, or disregard
-                    String processResult = currentMessage.SentMessage();
-                    System.out.println("Status: " + processResult);
+                   Message currentMessage = new Message(id, cell, content);
+
+System.out.println("-> ID Validation Check: " + currentMessage.checkMessageID() + " (" + currentMessage.getMessageIdStatus() + ")");
+System.out.println("-> Cell Status Check: " + currentMessage.checkRecipientCell());
+System.out.println("-> Length Validation Check: " + currentMessage.checkMessageLength());
+System.out.println("-> Automatically Generated Hash: " + currentMessage.createMessageHash());
+
+
+String processResult = currentMessage.SentMessage();
+System.out.println("Status: " + processResult);
                 }
                 
             } else if (menuChoice == 2) {
-                // Call static tracking history using a temporary message pointer object
+                
                 Message tempPointer = new Message("", "", "");
                 System.out.println("\n--- SENT MESSAGES LOG ---");
                 System.out.println(tempPointer.printMessages());
                 System.out.println("Total Tally Count: " + tempPointer.returnTotalMessagess());
                 
             } else if (menuChoice == 3) {
-                // Break the while loop to safely close down the program
+                
                 System.out.println("\nThank you for using the system. Goodbye!");
                 keepRunning = false;
                 
@@ -135,5 +135,18 @@ public class Chatbot_Project1 {
         input.close();
     
     scanner.close();
+    MessageSystem system = new MessageSystem();
+      
+        
+        while(true) {
+            System.out.println("1. Sent Messages | 2. Disregarded | 3. Stored Messages (New Option) | 4. Exit");
+            int choice = scanner.nextInt();
+            
+            if (choice == 3) {
+                System.out.println("a. Display all | b. Longest Message | c. Search ID | e. Delete");
+            
+            }
+        }
     }
-}
+    }
+    

@@ -9,123 +9,138 @@ package com.mycompany.chatbot_project1;
  * @author Student
  */
 
-    import java.io.FileWriter;
+    import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
+
 public class Message {
-     String messageID,recipientCell,messageContent,messageHash;
-    private static int totalMessagesSent = 0;
-    private static String allSentMessages = "";
-  public boolean checkMessageID() {
-        if (messageID!= null && messageID.length() <= 10) {
-            return true;
-        }
-        return false;
-    }
-  public String checkRecipientCell() {
+    // Attributes
+    private String messageID;
+    private String recipientCell;
+    private String messageContent;
+    private String messageHash;
     
   
-    if (recipientCell!= null && recipientCell.length() <= 10 && recipientCell.startsWith("0")) {
-        return "Valid"; 
-    } else {
-        return "Invalid"; 
+    private static int totalMessagesSent = 0;
+
+    // Constructor
+    public Message(String messageID, String recipientCell, String messageContent) {
+        this.messageID = messageID;
+        this.recipientCell = recipientCell;
+        this.messageContent = messageContent;
+        this.messageHash = createMessageHash();
     }
-}
-  public String createMessageHash() {
-    
-    // Get the first 3 characters of the messageID
-    String part1 = messageID.substring(0, 3);
-    
-    // Get the last 3 characters of the recipientCell
-    String part2 = recipientCell.substring(recipientCell.length() - 3);
-    
-    // Combine them with an underscore and make it all uppercase letters
-    String finalHash = part1 + "_" + part2;
-    return finalHash.toUpperCase();
-}
-  public void storeMessage() {
-    
- 
-    String jsonString = "{\n" +
-            "  \"messageID\": \"" + messageID + "\",\n" +
-            "  \"recipientCell\": \"" + recipientCell + "\",\n" +
-            "  \"messageHash\": \"" + messageHash + "\",\n" +
-            "  \"content\": \"" + messageContent + "\"\n" +
-            "}";
-    
-    
-    try (FileWriter file = new FileWriter("messages.json", true)) {
-        file.write(jsonString + "\n");
-        System.out.println("Successfully saved to messages.json");
-    } 
-    catch (IOException e) {
-       
-        System.out.println("An error occurred while saving the JSON file.");
+
+    // 1. Check Message ID (Rubric: returns boolean, not more than 10 chars)
+    public boolean checkMessageID() {
+        return this.messageID != null && this.messageID.length() <= 10;
     }
-    
-    
-}
-  public String SentMessage() {
-    // Set up the Scanner to read user typing from the console
-    Scanner keyboard = new Scanner(System.in);
-    
-    // Display the options menu nicely to the student console
-    System.out.println("\n--- Message Options ---");
-    System.out.println("1. Send Message");
-    System.out.println("2. Store Message");
-    System.out.println("3. Disregard Message");
-    System.out.print("Choose an option (1-3): ");
-    
+
    
-    int choice = keyboard.nextInt();
-    
-   
-    if (choice == 1) {
-        return "Message Sent Successfully.";
-    } 
-    else if (choice == 2) {
-        storeMessage();   
-        return "Message stored successfully.";
-       
-    } 
-    else {
-        return "Message Disregarded.";
+    public String getMessageIdStatus() {
+        return "Message ID generated: " + this.messageID;
     }
-   
-}
-  public String printMessages() {
-    
-    if (allSentMessages.equals("")) {
-        return "No messages have been sent yet.";
-    }else{
-    
-   
-    return allSentMessages;
-    }
-}
- public int returnTotalMessagess() {
-    return totalMessagesSent;
-} 
- 
- public Message(String pID, String pCell, String pContent) {
-        messageID = pID;
-        recipientCell = pCell;
-        messageContent = pContent;
+
+    // 2. Check Recipient Cell (Rubric: max 10 chars, starts with a code)
+    public String checkRecipientCell() {
         
-        
-        if (pID != null && pID.length() >= 3 && pCell != null && pCell.length() >= 3) {
-            messageHash = createMessageHash();
+        if (this.recipientCell != null && this.recipientCell.length() <= 12 && this.recipientCell.startsWith("+27")) {
+            return "Cell phone number successfully captured.";
+        } else if (this.recipientCell != null && this.recipientCell.length() == 10 && this.recipientCell.startsWith("0")) {
+            return "Cell phone number successfully captured.";
         } else {
-            messageHash = "EMPTY_HASH";
+            return "Cell phone number is incorrectly formatted or does not contain an international code. Please correct the number and try again.";
         }
     }
 
-  
-    public Message() {
-        messageID = "";
-        recipientCell = "";
-        messageContent = "";
-        messageHash = "";
+    // 3. Check Message Length 
+    public String checkMessageLength() {
+        if (this.messageContent.length() <= 250) {
+            return "Message ready to send.";
+        } else {
+            int exceededBy = this.messageContent.length() - 250;
+            return "Message exceeds 250 characters by " + exceededBy + "; please reduce the size.";
+        }
     }
-    
+
+    // 4. Create Message Hash
+    public String createMessageHash() {
+        if (this.messageContent == null || this.messageContent.isEmpty()) {
+            return "00:00:EMPTY";
+        }
+     
+        String cleanContent = this.messageContent.replaceAll("\\s+", "").toUpperCase();
+        String extract = cleanContent.length() > 9 ? cleanContent.substring(0, 9) : cleanContent;
+        return "00:00:" + extract;
+    }
+
+    // 5. Custom defined storeMessage method (Saves cleanly to JSON line-by-line)
+    public void storeMessage() {
+  
+        String jsonString = String.format(
+            "{\"messageID\":\"%s\", \"recipientCell\":\"%s\", \"messageContent\":\"%s\", \"hash\":\"%s\"}",
+            messageID, recipientCell, messageContent, messageHash
+        );
+
+        try (FileWriter file = new FileWriter("messages.json", true)) {
+            file.write(jsonString + "\n");
+            System.out.println("Successfully saved to messages.json");
+        } catch (IOException e) {
+            System.out.println("An error occurred while saving the JSON file.");
+        }
+    }
+
+    // 6. Sent Message Selection Logic
+    public String SentMessage() {
+        Scanner menuInput = new Scanner(System.in);
+        System.out.println("\nWhat would you like to do with this message?");
+        System.out.println("1) Send Message");
+        System.out.println("2) Disregard Message");
+        System.out.println("3) Store Message");
+        System.out.print("Select an option (1-3): ");
+        
+        int choice = menuInput.nextInt();
+        
+        if (choice == 1) {
+            totalMessagesSent++;
+            return "Message successfully sent.";
+        } else if (choice == 2) {
+            return "Press 0 to delete the message.";
+        } else if (choice == 3) {
+            
+            storeMessage();
+            totalMessagesSent++;
+            return "Message successfully stored.";
+        } {
+            return "Invalid processing option selected.";
+        }
+    }
+
+    // 7. Print Messages History from the JSON File
+    public String printMessages() {
+        StringBuilder history = new StringBuilder();
+        history.append("\n=================== STORED MESSAGES HISTORY ===================\n");
+        
+        try (BufferedReader reader = new BufferedReader(new FileReader("messages.json"))) {
+            String line;
+            boolean hasRecords = false;
+            while ((line = reader.readLine()) != null) {
+                history.append(line).append("\n");
+                hasRecords = true;
+            }
+            if (!hasRecords) {
+                return "No tracking history found in messages.json.";
+            }
+        } catch (IOException e) {
+            return "Could not retrieve message history. Ensure messages.json exists.";
+        }
+        return history.toString();
+    }
+
+    // 8. Return Total Messages Sent Counter
+    public int returnTotalMessagess() {
+        return totalMessagesSent;
+    }
 }

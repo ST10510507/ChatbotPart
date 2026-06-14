@@ -1,0 +1,10 @@
+{
+  "messageID": "thina",
+  "recipientCell": "0839988903",
+  "messageHash": "THI_903",
+  "content": "yo"
+}
+{"messageID":"thina", "recipientCell":"0839988903", "messageContent":"Hello", "hash":"00:00:HELLO"}
+{"messageID":"Wanga", "recipientCell":"0839988903", "messageContent":"hello", "hash":"00:00:HELLO"}
+{"messageID":"Wanga", "recipientCell":"0849988903", "messageContent":"Wankk", "hash":"00:00:WANKK"}
+{"messageID":"Wanga", "recipientCell":"0839988903", "messageContent":"Waola", "hash":"00:00:WAOLA"}
